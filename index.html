@@ -23,6 +23,7 @@ h2{font-size:clamp(1.15rem,3vw,1.55rem);line-height:1.4;margin:0 0 22px}.intro{t
 <div class="share"><p class="small">Dela länken med familj och vänner – alla spelar på sin egen mobil och får en egen poängställning.</p><button class="secondary" id="shareBtn">Dela quizet ↗</button></div>
 </section></main>
 <script>
+
 const questions=[
 {q:"Var arrangerades vinter-OS 2026?",a:["Frankrike","Italien","Schweiz","Österrike"],c:1,why:"Milano Cortina 2026 hölls i norra Italien."},
 {q:"Hur många OS-guld tog Johannes Høsflot Klæbo i längdskidåkningen 2026?",a:["Fyra","Fem","Sex","Sju"],c:2,why:"Klæbo vann samtliga sex längdskidgrenar han ställde upp i."},
@@ -45,12 +46,86 @@ const questions=[
 {q:"Vilken ny VM-titel tog Magnus Carlsen i februari 2026?",a:["Klassiskt schack","Freestyle Chess","Blixtschack","Schack960 för lag"],c:1,why:"Carlsen vann VM i Freestyle Chess."},
 {q:"Hur långt gick Norges herrlandslag i fotbolls-VM 2026?",a:["Åkte ut i gruppspelet","Åttondelsfinal","Kvartsfinal","Semifinal"],c:2,why:"Norge nådde kvartsfinal, där England blev för svåra efter förlängning."}
 ];
-let index=0,points=0,locked=false;const $=id=>document.getElementById(id);
-function top(){ $("counter").textContent="🎄 Fråga "+(index+1)+" av "+questions.length;$("score").textContent="🏆 Poäng: "+points;$("bar").style.width=(index/questions.length*100)+"%";}
-function begin(){index=0;points=0;$("welcome").hidden=true;$("result").classList.remove("show");$("game").hidden=false;render();}
-function render(){locked=false;top();const q=questions[index];$("question").textContent=q.q;$("answers").replaceChildren();$("feedback").className="feedback";$("feedback").textContent="";$("next").disabled=true;$("next").textContent=index===questions.length-1?"Visa resultat →":"Nästa fråga →";q.a.forEach((a,i)=>{const b=document.createElement("button");b.className="answer";b.textContent=String.fromCharCode(65+i)+") "+a;b.onclick=()=>choose(i);$("answers").appendChild(b);});}
-function choose(n){if(locked)return;locked=true;const q=questions[index];[...$("answers").children].forEach((b,i)=>{b.disabled=true;if(i===q.c)b.classList.add("correct");if(i===n&&n!==q.c)b.classList.add("wrong");});const ok=n===q.c;if(ok)points++;$("score").textContent="🏆 Poäng: "+points;$("feedback").className="feedback show "+(ok?"good":"bad");$("feedback").textContent=(ok?"✅ Rätt svar! ":"❌ Inte riktigt! ")+q.why;$("next").disabled=false;}
-function next(){if(!locked)return;index++;if(index===questions.length)finish();else render();}
-function finish(){$("game").hidden=true;$("result").classList.add("show");$("bar").style.width="100%";$("counter").textContent="🎄 Klart!";$("finalScore").textContent=points+" / "+questions.length;$("message").textContent=points>=17?"Imponerande! Du är julquizmästare!":points>=13?"Riktigt bra jobbat!":points>=8?"Stabil insats!":"Tur att det finns en hel jul kvar att lära sig!";$("details").textContent="Du fick "+points+" av "+questions.length+" rätt ("+Math.round(points/questions.length*100)+" %).";}
-$("start").onclick=begin;$("next").onclick=next;$("restart").onclick=begin;$("shareBtn").onclick=async()=>{if(navigator.share){try{await navigator.share({title:"Julquiz 2026",url:location.href,text:"Utmana dig i årets julquiz!"});}catch(e){}}else{try{await navigator.clipboard.writeText(location.href);alert("Länken är kopierad!");}catch(e){prompt("Kopiera quizlänken:",location.href);}}};
+
+document.addEventListener("DOMContentLoaded", function () {
+  let index = 0, points = 0, locked = false;
+  const el = id => document.getElementById(id);
+  const welcome = el("welcome"), game = el("game"), result = el("result");
+  const startButton = el("start"), nextButton = el("next"), restartButton = el("restart");
+  function updateTop() {
+    el("counter").textContent = "🎄 Fråga " + (index + 1) + " av " + questions.length;
+    el("score").textContent = "🏆 Poäng: " + points;
+    el("bar").style.width = (index / questions.length * 100) + "%";
+  }
+  function begin() {
+    index = 0; points = 0; locked = false;
+    welcome.hidden = true; result.classList.remove("show"); game.hidden = false;
+    renderQuestion();
+  }
+  function renderQuestion() {
+    locked = false; updateTop();
+    const q = questions[index];
+    el("question").textContent = q.q;
+    const answers = el("answers");
+    answers.innerHTML = "";
+    const feedback = el("feedback");
+    feedback.className = "feedback"; feedback.textContent = "";
+    nextButton.disabled = true;
+    nextButton.textContent = index === questions.length - 1 ? "Visa resultat →" : "Nästa fråga →";
+    q.a.forEach(function (answer, i) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "answer";
+      button.textContent = String.fromCharCode(65 + i) + ") " + answer;
+      button.addEventListener("click", function () { chooseAnswer(i); });
+      answers.appendChild(button);
+    });
+  }
+  function chooseAnswer(choice) {
+    if (locked) return;
+    locked = true;
+    const q = questions[index];
+    Array.from(el("answers").children).forEach(function (button, i) {
+      button.disabled = true;
+      if (i === q.c) button.classList.add("correct");
+      if (i === choice && choice !== q.c) button.classList.add("wrong");
+    });
+    const correct = choice === q.c;
+    if (correct) points++;
+    el("score").textContent = "🏆 Poäng: " + points;
+    const feedback = el("feedback");
+    feedback.className = "feedback show " + (correct ? "good" : "bad");
+    feedback.textContent = (correct ? "✅ Rätt svar! " : "❌ Inte riktigt! ") + q.why;
+    nextButton.disabled = false;
+  }
+  function showResult() {
+    game.hidden = true; result.classList.add("show");
+    el("bar").style.width = "100%";
+    el("counter").textContent = "🎄 Klart!";
+    el("finalScore").textContent = points + " / " + questions.length;
+    el("message").textContent = points >= 17 ? "Imponerande! Du är julquizmästare!" :
+      points >= 13 ? "Riktigt bra jobbat!" : points >= 8 ? "Stabil insats!" :
+      "Tur att det finns en hel jul kvar att lära sig!";
+    el("details").textContent = "Du fick " + points + " av " + questions.length +
+      " rätt (" + Math.round(points / questions.length * 100) + " %).";
+  }
+  function goNext() {
+    if (!locked) return;
+    index++;
+    if (index === questions.length) showResult();
+    else renderQuestion();
+  }
+  startButton.addEventListener("click", begin);
+  nextButton.addEventListener("click", goNext);
+  restartButton.addEventListener("click", begin);
+  el("shareBtn").addEventListener("click", async function () {
+    const shareData = { title: "Julquiz 2026", text: "Utmana dig i årets julquiz!", url: location.href };
+    if (navigator.share) {
+      try { await navigator.share(shareData); } catch (error) { /* user cancelled */ }
+    } else {
+      try { await navigator.clipboard.writeText(location.href); alert("Länken är kopierad!"); }
+      catch (error) { window.prompt("Kopiera quizlänken:", location.href); }
+    }
+  });
+});
 </script></body></html>
