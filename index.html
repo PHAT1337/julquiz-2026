@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10182b"><title>Julquiz 2026 – Året som varit</title>
+<style>
+:root{--bg:#0b1220;--panel:#17243b;--gold:#f5ce79;--red:#b51f2b;--muted:#b7c0d0;--line:#46536b}
+*{box-sizing:border-box}body{margin:0;padding:16px;background:radial-gradient(ellipse at top,#263958,#0b1220 65%);color:#fff8ed;font-family:system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+.wrap{max-width:850px;margin:auto}.banner{position:relative;overflow:hidden;border:1px solid #92713d;border-radius:20px 20px 0 0;padding:30px 20px;text-align:center;background:linear-gradient(130deg,#173a32,#10233b 55%,#6b1824)}
+.banner:before{content:"❄ ✦ ❄ ✧ ❄ ✦ ❄";display:block;color:#f8e7bc;letter-spacing:14px;font-size:18px;margin-bottom:12px}
+.banner h1{font-family:Georgia,serif;color:#ffe7ac;font-size:clamp(30px,7vw,52px);margin:0;text-shadow:0 3px 12px #0008}.banner p{margin:8px 0 0;color:#fff1d4;letter-spacing:2px;font-weight:700}
+.card{background:linear-gradient(145deg,#17243b,#10192b);border:1px solid #675333;border-top:0;border-radius:0 0 20px 20px;padding:clamp(18px,4vw,34px);box-shadow:0 18px 45px #0008}
+.top{display:flex;justify-content:space-between;gap:12px;color:var(--gold);font-weight:750}.progress{height:8px;background:#303c53;border-radius:9px;overflow:hidden;margin:14px 0 24px}.bar{height:100%;background:linear-gradient(90deg,#c32c36,#f4ca6b);width:0;transition:width .25s}
+h2{font-size:clamp(1.15rem,3vw,1.55rem);line-height:1.4;margin:0 0 22px}.intro{text-align:center;padding:10px 0 24px}.intro h2{color:#ffe4a2;margin-bottom:8px}.intro p{color:var(--muted);line-height:1.65}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}button{font:inherit;cursor:pointer}.answer{min-height:64px;text-align:left;padding:14px;border:1px solid #52617b;border-radius:12px;background:#1a2942;color:#fff;transition:.15s}.answer:hover:not(:disabled){border-color:var(--gold);background:#243651}.answer:disabled{cursor:default;opacity:1}.answer.correct{border:2px solid #64d89a;background:#123b31}.answer.wrong{border:2px solid #f07b7b;background:#48232b}
+.feedback{display:none;margin-top:18px;padding:16px;border-radius:12px;line-height:1.5}.feedback.show{display:block}.feedback.good{background:#123b31;border:1px solid #64d89a}.feedback.bad{background:#48232b;border:1px solid #f07b7b}
+.actions{display:flex;justify-content:flex-end;margin-top:20px}.primary{border:0;border-radius:12px;background:linear-gradient(#d83940,#9e1824);color:white;font-weight:800;padding:14px 22px;box-shadow:0 5px 0 #67121a}.primary:disabled{opacity:.4;cursor:not-allowed}
+.result{display:none;text-align:center;padding:20px 0}.result.show{display:block}.score{font-size:3.2rem;color:var(--gold);font-weight:900}.share{margin-top:24px;border-top:1px solid var(--line);padding-top:18px;text-align:center}.secondary{border:1px solid #8d7549;color:#ffe4a2;background:#263149;border-radius:10px;padding:11px 14px}.small{font-size:.85rem;color:var(--muted)}
+@media(max-width:600px){body{padding:8px}.answers{grid-template-columns:1fr}.card{padding:18px}.banner{padding:25px 12px}}
+</style></head><body><main class="wrap">
+<header class="banner"><h1>🎄 Julquiz 2026 🎄</h1><p>ÅRET SOM VARIT · SVERIGE 🇸🇪 NORGE 🇳🇴</p></header>
+<section class="card"><div class="top"><span id="counter">🎅 20 frågor</span><span id="score">🏆 Poäng: 0</span></div><div class="progress"><div class="bar" id="bar"></div></div>
+<div class="intro" id="welcome"><h2>Vem blir julens quizmästare?</h2><p>20 frågor om Sverige, Norge och världen. Fyra alternativ – bara ett rätt svar. Välj ert svar och se vem som har koll på året som gått!</p><button class="primary" id="start">Starta quizet 🎅</button></div>
+<div id="game" hidden><h2 id="question"></h2><div class="answers" id="answers"></div><div class="feedback" id="feedback" aria-live="polite"></div><div class="actions"><button class="primary" id="next" disabled>Nästa fråga →</button></div></div>
+<div class="result" id="result"><h2>🎉 Quizet är klart!</h2><div class="score" id="finalScore"></div><h2 id="message"></h2><p id="details"></p><button class="primary" id="restart">Spela igen ↻</button></div>
+<div class="share"><p class="small">Dela länken med familj och vänner – alla spelar på sin egen mobil och får en egen poängställning.</p><button class="secondary" id="shareBtn">Dela quizet ↗</button></div>
+</section></main>
+<script>
+const questions=[
+{q:"Var arrangerades vinter-OS 2026?",a:["Frankrike","Italien","Schweiz","Österrike"],c:1,why:"Milano Cortina 2026 hölls i norra Italien."},
+{q:"Hur många OS-guld tog Johannes Høsflot Klæbo i längdskidåkningen 2026?",a:["Fyra","Fem","Sex","Sju"],c:2,why:"Klæbo vann samtliga sex längdskidgrenar han ställde upp i."},
+{q:"Hur många medaljer tog Norge totalt under vinter-OS 2026?",a:["31","36","41","46"],c:2,why:"Norge satte rekord med 41 medaljer, varav 18 guld."},
+{q:"Vilket land besegrade Norge i den historiska bronsmatchen i ishockey-VM 2026?",a:["Sverige","Finland","USA","Kanada"],c:3,why:"Norge slog Kanada med 3–2 efter förlängning."},
+{q:"Vem gjorde Norges avgörande mål i bronsmatchen mot Kanada?",a:["Mats Zuccarello","Noah Steen","Patrick Thoresen","Andreas Martinsen"],c:1,why:"Noah Steen avgjorde i sudden death."},
+{q:"Vad var historiskt med Norges ishockeybrons 2026?",a:["Första VM-medaljen i högsta divisionen","Första OS-medaljen någonsin","Första VM-guldet","Första segern mot Kanada"],c:0,why:"Det var Norges första medalj i IIHF:s turneringar på högsta nivå."},
+{q:"Vilka tre länder arrangerade herrarnas handbolls-EM 2026?",a:["Sverige, Danmark och Norge","Sverige, Finland och Island","Norge, Tyskland och Polen","Danmark, Tyskland och Nederländerna"],c:0,why:"EM spelades i Danmark, Norge och Sverige."},
+{q:"Vilka tre länder stod värd för herrarnas fotbolls-VM 2026?",a:["Spanien, Portugal och Marocko","USA, Kanada och Mexiko","Brasilien, Argentina och Chile","England, Skottland och Wales"],c:1,why:"VM 2026 arrangerades gemensamt av USA, Kanada och Mexiko."},
+{q:"Hur många landslag deltog i fotbolls-VM 2026?",a:["32","40","48","64"],c:2,why:"2026 var första VM-turneringen med 48 lag."},
+{q:"Vilket land vann herrarnas fotbolls-VM 2026?",a:["Argentina","Frankrike","Brasilien","Spanien"],c:3,why:"Spanien vann finalen mot Argentina med 1–0."},
+{q:"Vilket land vann Eurovision Song Contest 2026?",a:["Sverige","Bulgarien","Norge","Österrike"],c:1,why:"Bulgarien tog sin första Eurovision-seger genom DARA."},
+{q:"Vad hette låten som DARA vann Eurovision 2026 med?",a:["Bangaranga","Firelight","Echoes","Wild Heart"],c:0,why:"DARA vann med låten Bangaranga."},
+{q:"Vilket jubileum firade Eurovision Song Contest 2026?",a:["50:e tävlingen","60:e tävlingen","70:e tävlingen","75:e tävlingen"],c:2,why:"2026 års upplaga var den 70:e Eurovision Song Contest."},
+{q:"Vad var Artemis II:s huvuduppdrag 2026?",a:["Landa på Mars","Flyga bemannat runt månen","Bygga en rymdstation på månen","Hämta prover från Jupiter"],c:1,why:"Artemis II genomförde en bemannad förbiflygning runt månen."},
+{q:"Vilket datum sköts Artemis II upp?",a:["1 april 2026","17 maj 2026","12 augusti 2026","1 oktober 2026"],c:0,why:"NASA anger uppskjutningen till den 1 april 2026."},
+{q:"Vem blev först med att springa ett officiellt maraton under två timmar?",a:["Eliud Kipchoge","Jakob Ingebrigtsen","Sabastian Sawe","Yomif Kejelcha"],c:2,why:"Sabastian Sawe sprang London Marathon på 1:59:30."},
+{q:"Vilket datum inträffade den totala solförmörkelsen som bland annat syntes i Spanien 2026?",a:["12 februari","12 april","12 augusti","12 december"],c:2,why:"Den totala solförmörkelsen passerade bland annat Spanien den 12 augusti."},
+{q:"Vilket mål satte Sverige upp i sin första heltäckande AI-strategi från 2026?",a:["Bli störst i Europa på robotar","Tillhöra världens tio främsta AI-länder","Förbjuda generativ AI i skolan","Byta ut alla myndighetswebbar mot AI"],c:1,why:"Regeringens mål är att Sverige ska vara bland världens tio främsta AI-länder."},
+{q:"Vilken ny VM-titel tog Magnus Carlsen i februari 2026?",a:["Klassiskt schack","Freestyle Chess","Blixtschack","Schack960 för lag"],c:1,why:"Carlsen vann VM i Freestyle Chess."},
+{q:"Hur långt gick Norges herrlandslag i fotbolls-VM 2026?",a:["Åkte ut i gruppspelet","Åttondelsfinal","Kvartsfinal","Semifinal"],c:2,why:"Norge nådde kvartsfinal, där England blev för svåra efter förlängning."}
+];
+let index=0,points=0,locked=false;const $=id=>document.getElementById(id);
+function top(){ $("counter").textContent="🎄 Fråga "+(index+1)+" av "+questions.length;$("score").textContent="🏆 Poäng: "+points;$("bar").style.width=(index/questions.length*100)+"%";}
+function begin(){index=0;points=0;$("welcome").hidden=true;$("result").classList.remove("show");$("game").hidden=false;render();}
+function render(){locked=false;top();const q=questions[index];$("question").textContent=q.q;$("answers").replaceChildren();$("feedback").className="feedback";$("feedback").textContent="";$("next").disabled=true;$("next").textContent=index===questions.length-1?"Visa resultat →":"Nästa fråga →";q.a.forEach((a,i)=>{const b=document.createElement("button");b.className="answer";b.textContent=String.fromCharCode(65+i)+") "+a;b.onclick=()=>choose(i);$("answers").appendChild(b);});}
+function choose(n){if(locked)return;locked=true;const q=questions[index];[...$("answers").children].forEach((b,i)=>{b.disabled=true;if(i===q.c)b.classList.add("correct");if(i===n&&n!==q.c)b.classList.add("wrong");});const ok=n===q.c;if(ok)points++;$("score").textContent="🏆 Poäng: "+points;$("feedback").className="feedback show "+(ok?"good":"bad");$("feedback").textContent=(ok?"✅ Rätt svar! ":"❌ Inte riktigt! ")+q.why;$("next").disabled=false;}
+function next(){if(!locked)return;index++;if(index===questions.length)finish();else render();}
+function finish(){$("game").hidden=true;$("result").classList.add("show");$("bar").style.width="100%";$("counter").textContent="🎄 Klart!";$("finalScore").textContent=points+" / "+questions.length;$("message").textContent=points>=17?"Imponerande! Du är julquizmästare!":points>=13?"Riktigt bra jobbat!":points>=8?"Stabil insats!":"Tur att det finns en hel jul kvar att lära sig!";$("details").textContent="Du fick "+points+" av "+questions.length+" rätt ("+Math.round(points/questions.length*100)+" %).";}
+$("start").onclick=begin;$("next").onclick=next;$("restart").onclick=begin;$("shareBtn").onclick=async()=>{if(navigator.share){try{await navigator.share({title:"Julquiz 2026",url:location.href,text:"Utmana dig i årets julquiz!"});}catch(e){}}else{try{await navigator.clipboard.writeText(location.href);alert("Länken är kopierad!");}catch(e){prompt("Kopiera quizlänken:",location.href);}}};
+</script></body></html>
